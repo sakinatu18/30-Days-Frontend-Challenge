@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Html Form</title>
+</head>
+<body>
+    <form action="#" method="post">
+        <fieldset><legend>Student Details</legend>
+        <p><label for="fullname">Full Name:</label>
+        <input type="text" id="fullname" name="fullname" required placeholder="Enter your full name"></p>
+        <p><label for="email">Email:</label>
+        <input type="email" id="email" name="email" required placeholder="Enter your Email"></p>
+        <p><label for="password">Password:</label>
+        <input type="password" id="password" name="password" required placeholder="Enter your password"></p>
+        <p><label for="DOB">Date of Birth:</label>
+        <input type="date" id="DOB" name="DOB" required placeholder="Enter your Date of Birth"></p>
+        <p><label>Gender:</label></p>
+        <p><input type="radio" id="male" name="gender" value="male" required>
+        <label for="male">Male</label></p>
+        <p><input type="radio" id="female" name="gender" value="female" required>
+        <label for="female">Female</label></p>
+        <p><label for="course">Choose a Course:</label>
+        <select id="course" name="course" required> 
+             <option value=""selected disabled>Select a course</option>
+            <option value="HTML">HTML</option>
+            <option value="CSS">CSS</option>
+            <option value="JavaScript">JavaScript</option>
+        </select></p>
+
+       <p><label>Interests:</label></p>
+
+   <p><input type="checkbox" id="coding" name="interests" value="coding">
+<label for="coding">Coding</label></p>
+
+  <p><input type="checkbox" id="design" name="interests" value="design">
+<label for="design">Design</label></p>
+
+  <p><input type="checkbox" id="reading" name="interests" value="reading">
+<label for="reading">Reading</label></p>
+
+  <p><input type="checkbox" id="sports" name="interests" value="sports">
+  <label for="sports">Sports</label></p>
+ <p> <label for="message">Your Message:</label>
+  <textarea id="message" name="message" rows="5"
+  cols="30" required placeholder="Enter your Message"></textarea></p>
+  <p><button type="submit">Submit</button></p>
+
+ <p><button type="reset">Reset</button></p>
+    </fieldset>
+    </form>
+    
+</body>
+</html>

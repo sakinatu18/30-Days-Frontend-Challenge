@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f6f7f2">
+	<title>Daybook — Daily planner</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			--paper: #f6f7f2;
+			--white: #fff;
+			--ink: #202c29;
+			--muted: #78827b;
+			--line: #e5e9e1;
+			--green: #2e7158;
+			--green-dark: #225740;
+			--green-soft: #e8f1e9;
+			--orange: #e28b54;
+			--shadow: 0 16px 42px rgba(37, 58, 46, .07);
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			min-width: 320px;
+			min-height: 100vh;
+			margin: 0;
+			color: var(--ink);
+			background-color: var(--paper);
+			background-image: radial-gradient(#dbe2d7 0.7px, transparent 0.7px);
+			background-size: 19px 19px;
+			font-family: "DM Sans", sans-serif;
+		}
+		button, input, select, textarea { font: inherit; }
+		button { color: inherit; }
+		.page { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 38px 0 64px; }
+		.topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 27px; border-bottom: 1px solid #dfe5dc; }
+		.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+		.brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: white; background: var(--green); font-size: 17px; }
+		.local-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+		.local-dot { width: 7px; height: 7px; border-radius: 50%; background: #64a27e; }
+		.intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 37px 0 30px; }
+		.eyebrow { margin: 0 0 8px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+		h1 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: clamp(36px, 5vw, 52px); font-weight: 500; line-height: 1.08; }
+		.intro-copy { max-width: 260px; margin: 0 0 3px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+		.workspace { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); align-items: start; gap: 24px; }
+		.panel { border: 1px solid #e8ebe4; border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+		.compose { padding: 22px; }
+		.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 17px; font-size: 15px; font-weight: 700; }
+		.date-tools { display: grid; grid-template-columns: 38px 1fr 38px; gap: 8px; margin-bottom: 11px; }
+		.icon-button, .today-button { min-height: 38px; border: 1px solid var(--line); border-radius: 7px; background: #fff; cursor: pointer; }
+		.icon-button { font-size: 21px; line-height: 1; }
+		.icon-button:hover, .today-button:hover { border-color: #9db8a5; background: #f8fbf7; }
+		.date-input { width: 100%; min-width: 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: white; font-size: 13px; }
+		.today-button { width: 100%; color: var(--green); font-size: 12px; font-weight: 700; }
+		.selected-date { margin: 0 0 21px; color: var(--muted); font-size: 12px; }
+		.field { display: grid; gap: 7px; margin-bottom: 15px; }
+		.field label { color: #53615a; font-size: 12px; font-weight: 600; }
+		.field input, .field select, .field textarea { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid #dfe5dc; border-radius: 7px; outline: none; color: var(--ink); background: #fff; font-size: 13px; }
+		.field input:focus, .field select:focus, .field textarea:focus, .date-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(46, 113, 88, .11); }
+		.field textarea { min-height: 74px; resize: vertical; line-height: 1.5; }
+		.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+		.form-actions { display: flex; gap: 8px; margin-top: 3px; }
+		.primary-button, .cancel-button { min-height: 42px; border: 0; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 700; }
+		.primary-button { flex: 1; color: white; background: var(--green); }
+		.primary-button:hover { background: var(--green-dark); }
+		.cancel-button { padding: 0 13px; color: #5f6b64; background: #eef1ed; }
+		.cancel-button[hidden] { display: none; }
+		.daily-note { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+		.daily-note .field { margin: 0; }
+		.agenda { padding: 23px 25px 17px; }
+		.agenda-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+		.agenda-header .section-heading { margin: 0; }
+		.count-label { color: var(--muted); font-size: 12px; }
+		.progress-wrap { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 16px 0 4px; }
+		.progress-track { height: 5px; overflow: hidden; border-radius: 8px; background: #edf0eb; }
+		.progress-bar { width: 0; height: 100%; border-radius: inherit; background: #69a27c; transition: width .25s ease; }
+		.progress-copy { color: var(--muted); font-size: 11px; }
+		.schedule-list { margin: 11px 0 0; padding: 0; list-style: none; }
+		.schedule-item { position: relative; display: grid; grid-template-columns: 67px 1fr; gap: 14px; padding: 13px 0; }
+		.schedule-item + .schedule-item { border-top: 1px solid #f0f2ee; }
+		.schedule-time { padding-top: 14px; color: #69756e; font-size: 12px; font-variant-numeric: tabular-nums; }
+		.event { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 12px; border: 1px solid #edf0ea; border-radius: 8px; background: #fff; transition: background .2s, border-color .2s; }
+		.event:hover { border-color: #d7e3d8; background: #fbfdfb; }
+		.event.done { background: #f7faf6; }
+		.check-button { flex: 0 0 21px; width: 21px; height: 21px; padding: 0; border: 1.5px solid #c5d0c7; border-radius: 50%; background: transparent; cursor: pointer; }
+		.check-button[aria-pressed="true"] { border-color: var(--green); color: white; background: var(--green); font-size: 13px; line-height: 18px; }
+		.event-content { min-width: 0; flex: 1; }
+		.event-title { overflow-wrap: anywhere; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.4; }
+		.event.done .event-title { color: #89938b; text-decoration: line-through; }
+		.event-meta { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: var(--muted); font-size: 10px; }
+		.category-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+		.category-dot.personal { background: #e28b54; }
+		.category-dot.wellness { background: #6394a1; }
+		.category-dot.learning { background: #b08b45; }
+		.event-actions { display: flex; gap: 3px; }
+		.text-button { padding: 6px; border: 0; border-radius: 5px; color: #68756c; background: transparent; cursor: pointer; font-size: 11px; }
+		.text-button:hover { color: var(--green-dark); background: #edf4ed; }
+		.empty-state { padding: 50px 15px 55px; text-align: center; }
+		.empty-mark { display: grid; width: 45px; height: 45px; place-items: center; margin: 0 auto 13px; border-radius: 50%; color: var(--green); background: var(--green-soft); font-size: 20px; }
+		.empty-state h3 { margin: 0 0 6px; font-family: Fraunces, Georgia, serif; font-size: 21px; font-weight: 500; }
+		.empty-state p { margin: 0; color: var(--muted); font-size: 12px; }
+		.footer-note { margin: 15px 0 0; color: #849087; font-size: 11px; text-align: center; }
+		@media (max-width: 720px) {
+			.page { width: min(100% - 30px, 560px); padding-top: 20px; }
+			.intro { align-items: start; flex-direction: column; gap: 10px; padding: 29px 0 22px; }
+			.intro-copy { max-width: 340px; }
+			.workspace { grid-template-columns: 1fr; gap: 15px; }
+			.compose { padding: 19px; }
+			.agenda { padding: 19px 16px 14px; }
+			.schedule-item { grid-template-columns: 55px 1fr; gap: 8px; }
+			.event { gap: 9px; padding: 11px 9px; }
+			.text-button { padding: 6px 4px; }
+		}
+		@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+	</style>
+</head>
+<body>
+	<div class="page">
+		<header class="topbar">
+			<a class="brand" href="#" aria-label="Daybook home"><span class="brand-mark" aria-hidden="true">d</span>daybook</a>
+			<div class="local-label"><span class="local-dot" aria-hidden="true"></span>Saved on this device</div>
+		</header>
+
+		<main>
+			<section class="intro" aria-labelledby="page-title">
+				<div><p class="eyebrow">A little room for your day</p><h1 id="page-title">Make today yours.</h1></div>
+				<p class="intro-copy">Put the important things on the page. One clear step at a time.</p>
+			</section>
+
+			<div class="workspace">
+				<section class="panel compose" aria-labelledby="compose-title">
+					<h2 class="section-heading" id="compose-title">Your day</h2>
+					<div class="date-tools">
+						<button class="icon-button" id="previous-day" type="button" aria-label="Previous day">&#8249;</button>
+						<input class="date-input" id="day-picker" type="date" aria-label="Choose a date">
+						<button class="icon-button" id="next-day" type="button" aria-label="Next day">&#8250;</button>
+					</div>
+					<button class="today-button" id="today-button" type="button">Jump to today</button>
+					<p class="selected-date" id="selected-date"></p>
+
+					<form id="event-form">
+						<h2 class="section-heading" id="form-title">Add to your schedule</h2>
+						<div class="field">
+							<label for="event-title">What are you doing?</label>
+							<input id="event-title" name="title" type="text" maxlength="90" placeholder="e.g. Plan the week" required>
+						</div>
+						<div class="field-row">
+							<div class="field">
+								<label for="event-time">Start time</label>
+								<input id="event-time" name="time" type="time" value="09:00" required>
+							</div>
+							<div class="field">
+								<label for="event-category">Category</label>
+								<select id="event-category" name="category">
+									<option value="work">Work</option>
+									<option value="personal">Personal</option>
+									<option value="wellness">Wellness</option>
+									<option value="learning">Learning</option>
+								</select>
+							</div>
+						</div>
+						<div class="form-actions">
+							<button class="primary-button" id="submit-event" type="submit">Add time block</button>
+							<button class="cancel-button" id="cancel-edit" type="button" hidden>Cancel</button>
+						</div>
+					</form>
+
+					<div class="daily-note field">
+						<label for="day-note">A note for the day</label>
+						<textarea id="day-note" maxlength="240" placeholder="What would make today feel good?"></textarea>
+					</div>
+				</section>
+
+				<section class="panel agenda" aria-labelledby="agenda-title">
+					<div class="agenda-header">
+						<h2 class="section-heading" id="agenda-title">The plan</h2>
+						<span class="count-label" id="event-count">0 time blocks</span>
+					</div>
+					<div class="progress-wrap" aria-live="polite">
+						<div class="progress-track" role="progressbar" id="progress-track" aria-label="Schedule progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="progress-bar"></div></div>
+						<span class="progress-copy" id="progress-copy">A fresh start</span>
+					</div>
+					<ol class="schedule-list" id="schedule-list"></ol>
+					<div class="empty-state" id="empty-state">
+						<span class="empty-mark" aria-hidden="true">&#10003;</span>
+						<h3>A day with possibility.</h3>
+						<p>Add your first time block to get started.</p>
+					</div>
+					<p class="footer-note">Your schedule stays in this browser.</p>
+				</section>
+			</div>
+		</main>
+	</div>
+
+	<script>
+		const storageKey = "daybook-schedule-v1";
+		const dayPicker = document.querySelector("#day-picker");
+		const eventForm = document.querySelector("#event-form");
+		const titleInput = document.querySelector("#event-title");
+		const timeInput = document.querySelector("#event-time");
+		const categoryInput = document.querySelector("#event-category");
+		const dayNote = document.querySelector("#day-note");
+		const scheduleList = document.querySelector("#schedule-list");
+		const emptyState = document.querySelector("#empty-state");
+		const cancelEdit = document.querySelector("#cancel-edit");
+		const submitEvent = document.querySelector("#submit-event");
+		const formTitle = document.querySelector("#form-title");
+		let activeDay = {};
+		let editingId = null;
+
+		function readDays() {
+			try {
+				const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+				return saved && typeof saved === "object" ? saved : {};
+			} catch {
+				return {};
+			}
+		}
+
+		function saveDays() {
+			const days = readDays();
+			days[dayPicker.value] = activeDay;
+			try {
+				localStorage.setItem(storageKey, JSON.stringify(days));
+			} catch {
+				document.querySelector(".local-label").lastChild.textContent = " Storage unavailable";
+			}
+		}
+
+		function dateKey(date) {
+			const year = date.getFullYear();
+			const month = String(date.getMonth() + 1).padStart(2, "0");
+			const day = String(date.getDate()).padStart(2, "0");
+			return `${year}-${month}-${day}`;
+		}
+
+		function formatTime(value) {
+			const [hours, minutes] = value.split(":").map(Number);
+			const date = new Date();
+			date.setHours(hours, minutes, 0, 0);
+			return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(date);
+		}
+
+		function escapeText(value) {
+			const element = document.createElement("span");
+			element.textContent = value;
+			return element.innerHTML.replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+		}
+
+		function loadDay() {
+			const days = readDays();
+			const stored = days[dayPicker.value];
+			activeDay = stored && typeof stored === "object" ? stored : { items: [], note: "" };
+			if (!Array.isArray(activeDay.items)) activeDay.items = [];
+			dayNote.value = activeDay.note || "";
+			editingId = null;
+			resetForm();
+			render();
+			const parsed = new Date(`${dayPicker.value}T12:00:00`);
+			document.querySelector("#selected-date").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(parsed);
+		}
+
+		function render() {
+			const items = [...activeDay.items].sort((a, b) => a.time.localeCompare(b.time));
+			scheduleList.innerHTML = items.map((item) => `
+				<li class="schedule-item">
+					<time class="schedule-time" datetime="${escapeText(item.time)}">${escapeText(formatTime(item.time))}</time>
+					<div class="event${item.done ? " done" : ""}">
+						<button class="check-button" type="button" data-action="toggle" data-id="${escapeText(item.id)}" aria-label="${item.done ? "Mark incomplete" : "Mark complete"}: ${escapeText(item.title)}" aria-pressed="${Boolean(item.done)}">${item.done ? "&#10003;" : ""}</button>
+						<div class="event-content"><p class="event-title">${escapeText(item.title)}</p><div class="event-meta"><span class="category-dot ${escapeText(item.category)}"></span>${escapeText(item.category[0].toUpperCase() + item.category.slice(1))}</div></div>
+						<div class="event-actions"><button class="text-button" type="button" data-action="edit" data-id="${escapeText(item.id)}">Edit</button><button class="text-button" type="button" data-action="delete" data-id="${escapeText(item.id)}" aria-label="Delete ${escapeText(item.title)}">Delete</button></div>
+					</div>
+				</li>`).join("");
+			emptyState.hidden = items.length > 0;
+			const done = items.filter((item) => item.done).length;
+			const percentage = items.length ? Math.round(done / items.length * 100) : 0;
+			document.querySelector("#event-count").textContent = `${items.length} ${items.length === 1 ? "time block" : "time blocks"}`;
+			document.querySelector("#progress-bar").style.width = `${percentage}%`;
+			document.querySelector("#progress-track").setAttribute("aria-valuenow", String(percentage));
+			document.querySelector("#progress-copy").textContent = items.length ? `${done} of ${items.length} done` : "A fresh start";
+		}
+
+		function resetForm() {
+			eventForm.reset();
+			timeInput.value = "09:00";
+			formTitle.textContent = "Add to your schedule";
+			submitEvent.textContent = "Add time block";
+			cancelEdit.hidden = true;
+		}
+
+		eventForm.addEventListener("submit", (event) => {
+			event.preventDefault();
+			const title = titleInput.value.trim();
+			if (!title) return;
+			if (editingId) {
+				const item = activeDay.items.find((entry) => entry.id === editingId);
+				if (item) Object.assign(item, { title, time: timeInput.value, category: categoryInput.value });
+			} else {
+				activeDay.items.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, time: timeInput.value, category: categoryInput.value, done: false });
+			}
+			saveDays();
+			editingId = null;
+			resetForm();
+			render();
+			titleInput.focus();
+		});
+
+		scheduleList.addEventListener("click", (event) => {
+			const button = event.target.closest("button[data-action]");
+			if (!button) return;
+			const item = activeDay.items.find((entry) => entry.id === button.dataset.id);
+			if (!item) return;
+			if (button.dataset.action === "toggle") item.done = !item.done;
+			if (button.dataset.action === "delete") activeDay.items = activeDay.items.filter((entry) => entry.id !== item.id);
+			if (button.dataset.action === "edit") {
+				editingId = item.id;
+				titleInput.value = item.title;
+				timeInput.value = item.time;
+				categoryInput.value = item.category;
+				formTitle.textContent = "Edit time block";
+				submitEvent.textContent = "Save changes";
+				cancelEdit.hidden = false;
+				titleInput.focus();
+			}
+			saveDays();
+			render();
+		});
+
+		cancelEdit.addEventListener("click", () => { editingId = null; resetForm(); });
+		dayNote.addEventListener("input", () => { activeDay.note = dayNote.value; saveDays(); });
+		dayPicker.addEventListener("change", loadDay);
+		document.querySelector("#today-button").addEventListener("click", () => { dayPicker.value = dateKey(new Date()); loadDay(); });
+		document.querySelector("#previous-day").addEventListener("click", () => { const date = new Date(`${dayPicker.value}T12:00:00`); date.setDate(date.getDate() - 1); dayPicker.value = dateKey(date); loadDay(); });
+		document.querySelector("#next-day").addEventListener("click", () => { const date = new Date(`${dayPicker.value}T12:00:00`); date.setDate(date.getDate() + 1); dayPicker.value = dateKey(date); loadDay(); });
+
+		dayPicker.value = dateKey(new Date());
+		loadDay();
+	</script>
+</body>
+</html>
