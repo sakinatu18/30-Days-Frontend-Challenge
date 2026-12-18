@@ -1,0 +1,37 @@
+h1 {
+    color: blue;
+}
+
+.heading {
+    color: green;
+}
+
+#title {
+    color: red;
+    text-align: center;
+}
+h1 {
+    color: blue;
+}
+
+.heading {
+    color: green;
+}
+body {
+    color: brown;
+    font-family: Arial, sans-serif;
+    border: 2px solid black;
+}
+
+
+
+
+/* Specificity Scores
+
+1. h1 = 0,0,0,1
+2. .heading = 0,0,1,0
+3. #title = 0,1,0,0
+4. div = 0,0,0,1
+5. body = 0,0,0,1
+
+*/
