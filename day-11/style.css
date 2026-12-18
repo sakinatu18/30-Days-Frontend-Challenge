@@ -7,7 +7,7 @@ h1 {
 }
 
 #title {
-    color: red;
+    color: red !important;
     text-align: center;
 }
 h1 {
